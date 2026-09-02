@@ -1,0 +1,10 @@
+result
+result-*
+.direnv/
+.envrc
+*.swp
+*.swo
+
+*.key
+*.pem
+secrets/
