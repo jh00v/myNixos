@@ -1,11 +1,5 @@
 {
-  flake.nixosModules.codex =
-    { pkgs, ... }:
-    {
-      environment.systemPackages = with pkgs; [
-        codex
-        git
-        gh
-      ];
-    };
+  flake.nixosModules.codex = { pkgs, ... }: {
+    environment.systemPackages = [ pkgs.codex ];
+  };
 }

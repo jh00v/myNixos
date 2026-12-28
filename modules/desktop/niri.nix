@@ -1,6 +1,7 @@
 { self, inputs, ... }: {
 
-  flake.nixosModules.niri = { pkgs, lib, ... }: {
+  flake.nixosModules.niri = { pkgs, ... }: {
+    imports = [ self.nixosModules.session ];
     programs.niri = {
       enable = true;
       package = self.packages.${pkgs.stdenv.hostPlatform.system}.myNiri;
@@ -15,18 +16,20 @@
       ...
     }:
     let
+      colors = (builtins.fromJSON (builtins.readFile ../../assets/themes/kanagawa-paper.json)).dark;
       noctalia = lib.getExe self'.packages.myNoctalia;
-      msg = args: [ noctalia "msg" ] ++ args;
+      msg =
+        args:
+        [
+          noctalia
+          "msg"
+        ]
+        ++ args;
     in
     {
       packages.myNiri = inputs.wrapper-modules.wrappers.niri.wrap {
         inherit pkgs;
         settings = {
-          spawn-at-startup = [
-            noctalia
-            [ (lib.getExe pkgs.python3) "${./niri-refresh.py}" ]
-          ];
-
           prefer-no-csd = _: { };
 
           input = {
@@ -42,6 +45,23 @@
 
           window-rules = [
             {
+              match = _: { props.title = "^(?i:picture[- ]in[- ]picture)$"; };
+              open-floating = true;
+              default-floating-position = _: {
+                props = {
+                  x = 24;
+                  y = 24;
+                  relative-to = "bottom-right";
+                };
+              };
+            }
+            {
+              match = _: {
+                props.app-id = "^(org[.]gnome[.]FileRoller|pavucontrol|org[.]pulseaudio[.]pavucontrol)$";
+              };
+              open-floating = true;
+            }
+            {
               draw-border-with-background = false;
             }
           ];
@@ -54,6 +74,9 @@
             border = {
               on = _: { };
               width = 2;
+              active-color = colors.mPrimary;
+              inactive-color = colors.mOutline;
+              urgent-color = colors.mError;
             };
           };
 
@@ -69,19 +92,44 @@
             "Mod+Return".spawn = lib.getExe self'.packages.myGhostty;
             "Mod+Q".close-window = _: { };
             "Mod+B".spawn = lib.getExe pkgs.firefox;
-            "Mod+Space".spawn = msg [ "panel-toggle" "launcher" ];
-            "Mod+Alt+L".spawn = msg [ "session" "lock" ];
-            "Mod+Shift+E".spawn = msg [ "panel-toggle" "session" ];
-            "Mod+N".spawn = msg [ "panel-toggle" "control-center" "notifications" ];
-            "Mod+V".spawn = msg [ "panel-toggle" "clipboard" ];
+            "Mod+Space".spawn = msg [
+              "panel-toggle"
+              "launcher"
+            ];
+            "Mod+Alt+L".spawn = msg [
+              "session"
+              "lock"
+            ];
+            "Mod+Shift+E".spawn = msg [
+              "panel-toggle"
+              "session"
+            ];
+            "Mod+N".spawn = msg [
+              "panel-toggle"
+              "control-center"
+              "notifications"
+            ];
+            "Mod+V".spawn = msg [
+              "panel-toggle"
+              "clipboard"
+            ];
 
             "Print".screenshot = _: { };
             "Ctrl+Print".screenshot-screen = _: { };
             "Alt+Print".screenshot-window = _: { };
 
-            "XF86AudioPlay".spawn = msg [ "media" "toggle" ];
-            "XF86AudioNext".spawn = msg [ "media" "next" ];
-            "XF86AudioPrev".spawn = msg [ "media" "previous" ];
+            "XF86AudioPlay".spawn = msg [
+              "media"
+              "toggle"
+            ];
+            "XF86AudioNext".spawn = msg [
+              "media"
+              "next"
+            ];
+            "XF86AudioPrev".spawn = msg [
+              "media"
+              "previous"
+            ];
             "XF86AudioRaiseVolume".spawn = msg [ "volume-up" ];
             "XF86AudioLowerVolume".spawn = msg [ "volume-down" ];
             "XF86AudioMute".spawn = msg [ "volume-mute" ];

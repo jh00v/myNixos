@@ -1,0 +1,16 @@
+name: NixOS checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check --all-systems --no-write-lock-file
+      - run: nix build --dry-run --no-link --no-write-lock-file .#nixosConfigurations.myMachine.config.system.build.toplevel

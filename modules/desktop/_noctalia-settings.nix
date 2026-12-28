@@ -5,9 +5,7 @@
     custom_palette = "custom";
     templates.builtin_ids = [
       "ghostty"
-      "kitty"
       "gtk"
-      "niri"
     ];
   };
 
@@ -60,6 +58,7 @@
     enabled = true;
     position = "bottom";
     auto_hide = true;
+    reserve_space = false;
     background_opacity = 1.0;
   };
 
@@ -86,8 +85,7 @@
 
   wallpaper = {
     enabled = true;
-    directory = "/home/jared/Pictures/Wallpapers";
-    default.path = "/home/jared/Pictures/Wallpapers/wallhaven_po7m99.jpg";
+    default.path = "${../../assets/wallpapers/default.jpg}";
     fill_mode = "crop";
     transition_duration = 1500;
     transition = [

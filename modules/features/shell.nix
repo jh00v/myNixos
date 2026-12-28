@@ -1,6 +1,6 @@
-{ self, inputs, ... }: {
-  
-  flake.nixosModules.shell = { pkgs, lib, ... }: {
+{
+
+  flake.nixosModules.shell = { pkgs, config, ... }: {
     programs.zsh = {
       enable = true;
       enableCompletion = true;
@@ -10,7 +10,12 @@
       shellAliases = {
         ll = "ls -l";
         edit = "sudo -e";
-        update = "sudo nixos-rebuild switch";
+        rebuild = "sudo nixos-rebuild switch --flake ${config.programs.nh.flake}#${
+          if config.networking.hostName == "tranqui" then "myMachine" else config.networking.hostName
+        }";
+        update = "nix flake update --flake ${config.programs.nh.flake}";
+        check = "nix flake check ${config.programs.nh.flake}";
+        generations = "nixos-rebuild list-generations";
       };
 
       ohMyZsh = {
@@ -29,8 +34,8 @@
       promptInit = ''
         source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
 
-        # Load your generated Powerlevel10k configuration
-        [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
+        source ${./p10k.zsh}
+        eval "$(${pkgs.zoxide}/bin/zoxide init zsh)"
       '';
     };
 
@@ -38,9 +43,5 @@
       zsh-powerlevel10k
     ];
 
-    users.users.jared.shell = pkgs.zsh;
   };
 }
-
-
- 

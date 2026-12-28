@@ -44,7 +44,10 @@ def main():
             for name in added & outputs.keys():
                 mode = best_mode(outputs[name])
                 if mode:
-                    subprocess.run(["niri", "msg", "output", name, "mode", mode])
+                    subprocess.run(["niri", "msg", "output", name, "mode", mode], check=True)
+
+
+    raise SystemExit("Niri event stream closed")
 
 
 if __name__ == "__main__":

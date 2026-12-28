@@ -1,8 +1,8 @@
 {
   flake.nixosModules.greeter =
-    { pkgs, ... }:
+    { pkgs, workstationUser, ... }:
     let
-      colors = (builtins.fromJSON (builtins.readFile ./kanagawa-paper.json)).dark;
+      colors = (builtins.fromJSON (builtins.readFile ../../assets/themes/kanagawa-paper.json)).dark;
     in
     {
       services.displayManager.noctalia-greeter = {
@@ -10,13 +10,17 @@
         cursorTheme.package = pkgs.adwaita-icon-theme;
         settings = {
           session.default = "Niri";
-          user.default = "jared";
+          user.default = workstationUser;
           keyboard.layout = "us";
           cursor.size = 24;
           appearance = {
             scheme = "Synced";
             password_style = "default";
             theme_mode = "dark";
+            wallpaper = {
+              path = "${../../assets/wallpapers/default.jpg}";
+              fill_mode = "crop";
+            };
             palette = {
               primary = colors.mPrimary;
               on_primary = colors.mOnPrimary;
