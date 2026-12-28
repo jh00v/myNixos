@@ -23,9 +23,6 @@
         # Tools available to Neovim/LSPs/formatters without installing
         # them separately in the system profile.
         runtimePkgs = with pkgs; [
-          # Rust
-          rust-analyzer
-
           # Nix
           nixd
           nixfmt
@@ -309,7 +306,10 @@
             },
           })
 
-          vim.lsp.enable({ "rust_analyzer", "nixd" })
+          vim.lsp.enable("nixd")
+          if vim.fn.executable("rust-analyzer") == 1 then
+            vim.lsp.enable("rust_analyzer")
+          end
 
           -- Diagnostics
           vim.diagnostic.config({

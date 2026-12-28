@@ -66,17 +66,11 @@
       firefox
     ];
 
-    fonts.packages = with pkgs; [
-      meslo-lg
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.noto
-      nerd-fonts.meslo-lg
-    ];
-
     systemd.user.services.niri.enableDefaultPath = false;
 
     security.polkit.enable = true;
     security.rtkit.enable = true;
+    services.speechd.enable = false;
     services.pipewire = {
       enable = true;
       alsa.enable = true;
