@@ -14,18 +14,17 @@
       self',
       ...
     }:
+    let
+      noctalia = lib.getExe self'.packages.myNoctalia;
+      msg = args: [ noctalia "msg" ] ++ args;
+    in
     {
       packages.myNiri = inputs.wrapper-modules.wrappers.niri.wrap {
         inherit pkgs;
         settings = {
-          outputs = {
-            "DP-2" = {
-              mode = "2560x1440@180.002";
-            };
-          };
-
           spawn-at-startup = [
-            (lib.getExe self'.packages.myNoctalia)
+            noctalia
+            [ (lib.getExe pkgs.python3) "${./niri-refresh.py}" ]
           ];
 
           prefer-no-csd = _: { };
@@ -49,7 +48,14 @@
 
           xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
 
-          layout.gaps = 5;
+          layout = {
+            gaps = 4;
+            focus-ring.off = _: { };
+            border = {
+              on = _: { };
+              width = 2;
+            };
+          };
 
           workspaces = {
             "1" = _: { };
@@ -60,10 +66,27 @@
           };
 
           binds = {
-            "Mod+Return".spawn-sh = lib.getExe self'.packages.myGhostty;
+            "Mod+Return".spawn = lib.getExe self'.packages.myGhostty;
             "Mod+Q".close-window = _: { };
-            "Mod+B".spawn-sh = lib.getExe pkgs.firefox;
-            "Mod+Space".spawn-sh = "${lib.getExe self'.packages.myNoctalia} ipc call launcher toggle";
+            "Mod+B".spawn = lib.getExe pkgs.firefox;
+            "Mod+Space".spawn = msg [ "panel-toggle" "launcher" ];
+            "Mod+Alt+L".spawn = msg [ "session" "lock" ];
+            "Mod+Shift+E".spawn = msg [ "panel-toggle" "session" ];
+            "Mod+N".spawn = msg [ "panel-toggle" "control-center" "notifications" ];
+            "Mod+V".spawn = msg [ "panel-toggle" "clipboard" ];
+
+            "Print".screenshot = _: { };
+            "Ctrl+Print".screenshot-screen = _: { };
+            "Alt+Print".screenshot-window = _: { };
+
+            "XF86AudioPlay".spawn = msg [ "media" "toggle" ];
+            "XF86AudioNext".spawn = msg [ "media" "next" ];
+            "XF86AudioPrev".spawn = msg [ "media" "previous" ];
+            "XF86AudioRaiseVolume".spawn = msg [ "volume-up" ];
+            "XF86AudioLowerVolume".spawn = msg [ "volume-down" ];
+            "XF86AudioMute".spawn = msg [ "volume-mute" ];
+            "XF86MonBrightnessUp".spawn = msg [ "brightness-up" ];
+            "XF86MonBrightnessDown".spawn = msg [ "brightness-down" ];
 
             "Mod+O".toggle-overview = _: { };
             "Mod+F".fullscreen-window = _: { };

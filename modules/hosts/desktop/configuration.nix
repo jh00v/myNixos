@@ -7,6 +7,7 @@
       self.nixosModules.shell
       self.nixosModules.ghostty
       self.nixosModules.greeter
+      self.nixosModules.gaming
       self.nixosModules.codex
       self.nixosModules.nvim
     ];
@@ -56,14 +57,6 @@
     ];
     nixpkgs.config.allowUnfree = true;
 
-    programs = {
-      niri.enable = true;
-      steam.enable = true;
-      gamemode.enable = true;
-
-      gamescope.enable = true;
-    };
-
     services.tailscale.enable = true;
 
     environment.systemPackages = with pkgs; [
@@ -79,16 +72,6 @@
       nerd-fonts.noto
       nerd-fonts.meslo-lg
     ];
-
-    #services.greetd = {
-    # enable = true;
-    #settings = {
-    # default_session = {
-    #  command = "${config.programs.niri.package}/bin/niri-session";
-    # user = "jared";
-    #};
-    #};
-    #};
 
     systemd.user.services.niri.enableDefaultPath = false;
 
