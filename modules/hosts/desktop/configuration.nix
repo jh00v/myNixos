@@ -7,6 +7,7 @@
       self.nixosModules.shell
       self.nixosModules.ghostty
       self.nixosModules.greeter
+      self.nixosModules.codex
       self.nixosModules.nvim
     ];
 
@@ -70,16 +71,6 @@
       fastfetch
       superfile
       firefox
-      git
-      gh
-
-      rustc
-      cargo
-      rustfmt
-      clippy
-      rust-analyzer
-      pkg-config
-      gcc
     ];
 
     fonts.packages = with pkgs; [
