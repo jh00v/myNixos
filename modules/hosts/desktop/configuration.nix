@@ -5,6 +5,7 @@
       self.nixosModules.myMachineHardware
       self.nixosModules.niri
       self.nixosModules.shell
+      self.nixosModules.fastfetch
       self.nixosModules.ghostty
       self.nixosModules.greeter
       self.nixosModules.gaming
@@ -61,7 +62,6 @@
 
     environment.systemPackages = with pkgs; [
       wget
-      fastfetch
       superfile
       firefox
     ];
