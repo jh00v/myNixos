@@ -10,17 +10,20 @@
   };
 
   bar.main = {
-    position = "left";
+    position = "top";
     margin_ends = 4;
     margin_edge = 4;
     padding = 2;
     widget_spacing = 6;
-    background_opacity = 0.93;
+    background_opacity = 0.5;
+    border = "scrim";
+    border_width = 2.0;
+    font_scale = 0.98;
+    thickness = 32;
     capsule = true;
     capsule_fill = "secondary";
-    capsule_opacity = 0.5;
+    capsule_opacity = 0.25;
     start = [
-      "launcher"
       "clock"
       "sysmon"
       "temperature"
@@ -39,8 +42,16 @@
   };
 
   widget = {
-    launcher.glyph = "rocket";
+    control-center = {
+      capsule = true;
+      glyph = "adjustments-horizontal";
+    };
+    workspaces = {
+      hide_when_empty = true;
+      labels_only_when_occupied = true;
+    };
     clock = {
+      capsule = true;
       vertical_format = "{:%H\n%M}\n-\n{:%d\n%m}";
       tooltip_format = "{:%H:%M %a, %b %d}";
     };
@@ -77,6 +88,8 @@
     tint_intensity = 0.0;
   };
 
+  lockscreen_widgets.enabled = false;
+
   location.address = "Federal Way";
   weather = {
     enabled = true;
@@ -107,45 +120,25 @@
 
   # With no output selector, widgets follow the first usable display.
   desktop_widgets = {
-    enabled = true;
+    enabled = false;
+    grid = {
+      cell_size = 16;
+      major_interval = 4;
+      visible = true;
+    };
     widget_order = [
       "visualizer"
-      "clock"
-      "cpu"
     ];
     widget = {
       visualizer = {
         type = "audio_visualizer";
-        cx = 664.0;
-        cy = 1075.0;
-        box_width = 320.0;
-        box_height = 72.0;
+        cx = 1280.0;
+        cy = 1239.0;
+        box_width = 2544.0;
+        box_height = 400.0;
         settings = {
           background = false;
           show_when_idle = true;
-        };
-      };
-      clock = {
-        type = "clock";
-        cx = 210.0;
-        cy = 150.0;
-        box_width = 290.0;
-        box_height = 290.0;
-        settings = {
-          clock_style = "analog";
-          color = "error";
-          background = false;
-        };
-      };
-      cpu = {
-        type = "sysmon";
-        cx = 2400.0;
-        cy = 90.0;
-        box_width = 216.0;
-        box_height = 120.0;
-        settings = {
-          stat = "cpu_usage";
-          background = false;
         };
       };
     };
