@@ -1,27 +1,36 @@
 {
   perSystem = { pkgs, self', ... }: {
-    packages.dory = pkgs.writeShellApplication {
-      name = "dory";
-      runtimeInputs = [
-        self'.packages.dory-server
-      ]
-      ++ (with pkgs; [
-        pi-coding-agent
-        systemd
-        coreutils
-        curl
-        ripgrep
-        fd
-      ]);
-      runtimeEnv = {
-        DORY_CONTEXT = toString (builtins.head (builtins.fromJSON (builtins.readFile ./dory-models.json))
-          .providers.local-dory.models).contextWindow;
-        DORY_MODELS = "${./dory-models.json}";
-        DORY_PYTHON = "${pkgs.python3}/bin/python3";
-        DORY_BENCH_SCRIPT = "${../../scripts/dory-bench.py}";
+    packages.dory =
+      let
+        model = import ./_dory-model.nix;
+        config.providers.local-dory = {
+          baseUrl = "http://127.0.0.1:11436/v1";
+          api = "openai-completions";
+          apiKey = "$DORY_API_KEY";
+          models = [ model ];
+        };
+      in
+      pkgs.writeShellApplication {
+        name = "dory";
+        runtimeInputs = [
+          self'.packages.dory-server
+        ]
+        ++ (with pkgs; [
+          pi-coding-agent
+          systemd
+          coreutils
+          curl
+          ripgrep
+          fd
+        ]);
+        runtimeEnv = {
+          DORY_CONTEXT = toString model.contextWindow;
+          DORY_MODELS = pkgs.writeText "dory-models.json" (builtins.toJSON config);
+          DORY_PYTHON = "${pkgs.python3}/bin/python3";
+          DORY_BENCH_SCRIPT = "${../../scripts/dory-bench.py}";
+        };
+        text = builtins.readFile ../../scripts/dory;
       };
-      text = builtins.readFile ../../scripts/dory;
-    };
     packages.dory-server = pkgs.stdenv.mkDerivation {
       pname = "dory-server";
       patches = [ ./dory-vulkan.patch ];

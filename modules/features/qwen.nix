@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   flake.nixosModules.qwen =
     { pkgs, ... }:
@@ -26,14 +26,15 @@
     in
     {
       packages = {
-        strata = pkgs.writeShellApplication {
-          name = "strata";
-          text = ''
-            export STRATA_LLAMA_DIR=${llama}/bin
-            export STRATA_HOST=http://127.0.0.1:11435
-            export VK_DRIVER_FILES=/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json
-            exec ${engine}/bin/strata "$@"
-          '';
+        strata = inputs.wrapper-modules.lib.wrapPackage {
+          inherit pkgs;
+          package = engine;
+          binName = "strata";
+          env = {
+            STRATA_LLAMA_DIR = "${llama}/bin";
+            STRATA_HOST = "http://127.0.0.1:11435";
+            VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json";
+          };
         };
 
         qwen-code = pkgs.writeShellApplication {

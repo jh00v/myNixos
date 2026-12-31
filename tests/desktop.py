@@ -1,12 +1,22 @@
 """Check generated defaults and monitor selection without a Wayland session."""
 
+import json
 import runpy
 import sys
 import tomllib
 from pathlib import Path
 
-refresh, config, hyprland = sys.argv[1:]
-assert 'output = "desc:AOC Q27G40XMN", mode = "2560x1440@144"' in Path(hyprland).read_text()
+refresh, config, hyprland, fastfetch = sys.argv[1:]
+assert any(
+    line.startswith("hl.monitor(")
+    and '["output"] = "desc:AOC Q27G40XMN"' in line
+    and '["mode"] = "2560x1440@144"' in line
+    for line in Path(hyprland).read_text().splitlines()
+)
+logo = json.loads(Path(fastfetch).read_text())["logo"]
+assert logo["type"] == "kitty-direct"
+assert Path(logo["source"]).is_file()
+
 best_mode = runpy.run_path(refresh)["best_mode"]
 settings = tomllib.loads(Path(config).read_text())
 assert Path(settings["wallpaper"]["default"]["path"]).is_file()

@@ -23,7 +23,11 @@
         export HOME="$TMPDIR"
         ${self'.packages.myNiri}/bin/niri validate
         ${pkgs.zsh}/bin/zsh -n ${./features/p10k.zsh}
-        ${pkgs.python3}/bin/python3 ${../tests/desktop.py} ${./desktop/niri-refresh.py} ${self'.packages.myNoctalia}/noctalia/settings.toml ${./desktop/hyprland.lua}
+        ${pkgs.python3}/bin/python3 ${../tests/desktop.py} \
+          ${./desktop/niri-refresh.py} \
+          ${self'.packages.myNoctalia}/noctalia/settings.toml \
+          ${self'.packages.myHyprland}/Hyprland-user.lua \
+          ${self'.packages.myFastfetch}/fastfetch-settings.json
         touch "$out"
       '';
     };
