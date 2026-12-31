@@ -1,0 +1,79 @@
+dir="$HOME/.local/share/dory"
+unit=dory.service
+url=http://127.0.0.1:11436
+case "${1:-}" in
+  -h|--help)
+    echo 'dory [fast|strong|deep|full] [chat|edit|start|bench] [Pi arguments]'
+    echo 'Default tools: read, grep, find, ls. edit adds write and edit. chat disables tools.'
+    echo 'dory fetch | status | stop'
+    exit 0 ;;
+  stop) exec systemctl --user stop "$unit" ;;
+  status) exec systemctl --user status --no-pager "$unit" ;;
+  fetch)
+    mkdir -p "$dir"
+    cd "$dir"
+    sha=9cbc59e3100d768affe4372fb0cc5cbc2ed28c3e19529171aadd254f344ccd17
+    if [[ ! -f bf16.gguf ]]; then
+      curl -fL --retry 4 -C - -o bf16.part https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF/resolve/c54007852fd390fc32b80d2174e755cc09a29484/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16.gguf
+      echo "$sha  bf16.part" | sha256sum -c -
+      mv bf16.part bf16.gguf
+    else
+      echo "$sha  bf16.gguf" | sha256sum -c -
+    fi
+    if [[ ! -f q8.gguf ]]; then
+      llama-quantize bf16.gguf q8.part Q8_0 6
+      mv q8.part q8.gguf
+    fi
+    exit 0 ;;
+esac
+
+model=q8
+loops=2
+cache_mode=per_loop
+case "${1:-}" in
+  fast) loops=1; shift ;;
+  strong) loops=3; shift ;;
+  deep) loops=4; shift ;;
+  full) model=bf16; loops=4; cache_mode=last_loop; shift ;;
+esac
+tools=(--tools "read,grep,find,ls")
+case "${1:-}" in
+  chat) tools=(--no-tools); shift ;;
+  edit) tools=(--tools "read,grep,find,ls,edit,write"); shift ;;
+esac
+if [[ ! -f $dir/$model.gguf ]]; then
+  echo 'Run dory fetch first.' >&2
+  exit 1
+fi
+description="Dory 2.0 $model loops=$loops context=$DORY_CONTEXT"
+if systemctl --user is-active --quiet "$unit"; then
+  if [[ $(systemctl --user show "$unit" -p Description --value) != "$description" ]]; then
+    echo 'Another Dory profile is active. Run dory stop before switching.' >&2
+    exit 1
+  fi
+else
+  (umask 077; head -c 32 /dev/urandom | base64 > "$dir/api-key")
+  systemd-run --user --collect --unit="$unit" --description="$description" \
+    --service-type=exec --working-directory="$dir" --property=NoNewPrivileges=yes \
+    --setenv=VK_DRIVER_FILES=/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json \
+    "$(command -v llama-server)" -m "$model.gguf" --api-key-file "$dir/api-key" --alias dory --host 127.0.0.1 --port 11436 \
+    -ngl 999 -c "$DORY_CONTEXT" -np 1 -b 512 -ub 512 -fa on --no-context-shift --jinja --reasoning on \
+    --temp 1 --top-p 0.95 --top-k 0 --min-p 0 --repeat-penalty 1 \
+    --override-kv "dory2.num_loops=int:$loops,dory2.recurrent_kv_cache_mode=str:$cache_mode"
+fi
+for _ in {1..120}; do
+  systemctl --user is-active --quiet "$unit" || break
+  if curl -fs --max-time 2 "$url/health" >/dev/null; then
+    if [[ ${1:-} == start ]]; then exit 0; fi
+    if [[ ${1:-} == bench ]]; then exec "$DORY_PYTHON" "$DORY_BENCH_SCRIPT"; fi
+    mkdir -p "$dir/pi"
+    ln -sfn "$DORY_MODELS" "$dir/pi/models.json"
+    DORY_API_KEY=$(<"$dir/api-key")
+    export DORY_API_KEY
+    exec pi --offline --agent-dir "$dir/pi" --model local-dory/dory --thinking medium \
+      --no-mcp --no-extensions --no-skills --no-prompt-templates "${tools[@]}" "$@"
+  fi
+  sleep 1
+done
+echo 'Dory failed to start. Check journalctl --user -u dory.service.' >&2
+exit 1

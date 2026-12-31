@@ -5,7 +5,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-refresh, config = sys.argv[1:]
+refresh, config, hyprland = sys.argv[1:]
+assert 'output = "desc:AOC Q27G40XMN", mode = "2560x1440@144"' in Path(hyprland).read_text()
 best_mode = runpy.run_path(refresh)["best_mode"]
 settings = tomllib.loads(Path(config).read_text())
 assert Path(settings["wallpaper"]["default"]["path"]).is_file()

@@ -70,6 +70,62 @@ On a fresh install, use `qwen-code fetch` to download and verify the two
 UD-Q4_K_M files (about 35 GB) under `~/.local/share/strata/qwen4`.
 The model files stay outside Git and the Nix store.
 
+## Dory 2.0 on tranqui
+
+From the flake root, run `nix profile add .#dory` and then `dory fetch` once.
+This verifies the [NVIDIA BF16 checkpoint](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF)
+and builds Q8_0 locally. Both files together use about 12 GiB in
+`~/.local/share/dory`. Stop Qwen first if it is occupying the Radeon.
+
+Start Pi from the project directory. Give it a specific file, one task and a
+way to check its answer. The default tools are read, grep, find and ls.
+
+```sh
+dory
+dory -p 'Read modules/checks.nix and list the checks with file references.'
+dory chat -p 'Explain the difference between a Nix package and a module.'
+dory edit 'Update only README.md to document the new flag.'
+dory stop
+dory deep -p 'Review scripts/dory for race conditions and give a reproducer.'
+```
+
+Use `-c` to continue the last Pi session in the same directory, or
+`--no-session` for a one-off request. Pi stores its configuration and session
+history under `~/.local/share/dory/pi`. Edit mode adds write and edit tools.
+These run with your user permissions and can access files beyond the project.
+Review the diff and run tests after edits. Use chat mode to disable tools.
+
+| Profile | Weights | Loops | Suggested use | Decode tok/s |
+| --- | --- | ---: | --- | ---: |
+| `dory fast` | Q8_0 | 1 | Simple lookups and rewrites | 60.7 |
+| `dory` | Q8_0 | 2 | Everyday questions and code reading | 43.4 |
+| `dory strong` | Q8_0 | 3 | Debugging and focused edits | 34.0 |
+| `dory deep` | Q8_0 | 4 | Difficult reasoning and review | 27.9 |
+| `dory full` | BF16 | 4 | Cross-checking with the original weights | 16.6 |
+
+Rates are the mean of two 128-token generations after warmup at 32K on the RX 9060 XT.
+BF16 at two loops reached 26.1 tokens/s. All four Q8 profiles solved three
+of four questions and called the correct tool. The Python slicing question
+hit the benchmark limit in every profile. A separate two-loop Pi chat run
+answered it correctly after 7,847 tokens. This small sample cannot establish
+equal accuracy across profiles.
+
+Closing Pi leaves the server loaded. Run `dory status` to see its profile
+and `dory stop` before changing profiles, using Qwen or gaming. Run
+`dory bench` or e.g. `dory strong bench` on an idle GPU for two speed samples,
+four short reasoning questions and one simulated tool call. The questions
+have a 2,048-token cap. Normal Pi responses have up to 8,192 tokens in a
+131,072-token context. Thinking is enabled by default. Q8 profiles keep a
+separate attention cache for each loop. The BF16 profile uses last-loop
+caching to keep the 128K window within 16 GiB of VRAM.
+
+The launcher starts a user service on 127.0.0.1 port 11436. For an existing
+OpenAI-compatible client use `dory start`, base URL `http://127.0.0.1:11436/v1`,
+model `dory` and the key in `~/.local/share/dory/api-key`. The key changes on
+restart. The pinned llama.cpp fork includes a local patch for Dory's 64 × 32
+gated delta network operation on Vulkan. Recheck output and performance
+when updating it, since GPU reductions can change rounding and token choices.
+
 ## Maintenance
 
 The Zsh aliases target this checkout, even from another directory.

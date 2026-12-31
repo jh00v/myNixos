@@ -4,6 +4,7 @@
     imports = [
       self.nixosModules.myMachineHardware
       self.nixosModules.workstation
+      self.nixosModules.hyprland
       self.nixosModules.backups
       self.nixosModules.qwen
     ];

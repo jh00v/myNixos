@@ -4,7 +4,7 @@
       myNoctalia = inputs.wrapper-modules.wrappers.noctalia.wrap {
         inherit pkgs;
         settings = import ./_noctalia-settings.nix;
-        colors = builtins.fromJSON (builtins.readFile ../../assets/themes/kanagawa-paper.json);
+        colors = import ./_palette.nix;
       };
 
       restart-noctalia = pkgs.writeShellApplication {

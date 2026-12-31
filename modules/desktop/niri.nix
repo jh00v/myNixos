@@ -16,7 +16,7 @@
       ...
     }:
     let
-      colors = (builtins.fromJSON (builtins.readFile ../../assets/themes/kanagawa-paper.json)).dark;
+      colors = (import ./_palette.nix).dark;
       noctalia = lib.getExe self'.packages.myNoctalia;
       msg =
         args:

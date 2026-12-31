@@ -2,7 +2,7 @@
   flake.nixosModules.greeter =
     { pkgs, workstationUser, ... }:
     let
-      colors = (builtins.fromJSON (builtins.readFile ../../assets/themes/kanagawa-paper.json)).dark;
+      colors = (import ./_palette.nix).dark;
     in
     {
       services.displayManager.noctalia-greeter = {
